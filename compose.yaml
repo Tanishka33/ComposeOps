@@ -1,0 +1,46 @@
+services:
+
+  backend:
+    build: ./backend
+
+    hostname: backend
+
+    environment:
+      APP_ENV: development
+
+    volumes:
+      - ./logs:/app/data
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+
+  viewer:
+    build: ./viewer
+
+    ports:
+      - "5001:5001"
+
+    volumes:
+      - ./logs:/shared-logs
+
+    restart: unless-stopped
+
+
+  nginx:
+    image: nginx:latest
+
+    ports:
+      - "8000:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+
+    depends_on:
+      - backend
+      - viewer
